@@ -1,0 +1,307 @@
+docker network create stock-market-network
+
+ docker run -d --name kafka --network stock-market-network -p 9092:9092 -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092 -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9092 -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093 -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 -e KAFKA_NUM_PARTITIONS=3 apache/kafka:latest
+docker run -d --name jaeger --network stock-market-network -p 16686:16686 -p 4317:4317 -p 4318:4318 cr.jaegertracing.io/jaegertracing/jaeger:2.22.0
+docker run -d --name sms-registry-server --network stock-market-network -p 8761:8761  manish28/sms-registry-server:latest
+docker run -d --name sms-wallet-service --network stock-market-network -p 9006:8081 -p 9090:9090 -e SPRING_PROFILES_ACTIVE=dev manish28/sms-wallet-service:latest
+ docker run -d --name sms-risk-service --network stock-market-network -p 9005:9005 -e SPRING_PROFILES_ACTIVE=dev manish28/sms-risk-service:latest
+ docker run -d --name sms-order-service --network stock-market-network -p 9002:9002 -e SPRING_PROFILES_ACTIVE=dev  manish28/sms-order-service:latest
+ docker run -d --name sms-matchingengine-service --network stock-market-network -p 9004:9004 -e SPRING_PROFILES_ACTIVE=dev manish28/sms-matchingengine-service:latest
+ docker run -d --name kafka-ui --network stock-market-network -p 8080:8080 -e KAFKA_CLUSTERS_0_NAME=stock-market -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092 provectuslabs/kafka-ui:latest
+ 
+ 
+ stock-market-network
+│
+├── kafka                    :9092
+├── sms-registry-server      :8761
+├── sms-wallet-service       :9006 / gRPC :9090
+├── sms-risk-service         :9005
+├── sms-order-service        :9002
+├── sms-matchingengine-service :9004
+├── kafka-ui                 :8080
+├── otel-collector           :4318
+└── jaeger                   :16686
+
+docker network create stock-market-network
+docker run -d --name kafka --network stock-market-network -p 9092:29092 -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092 -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9092 -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093 -e KAFKA_INTER_BROKER_LISTENER_NAME=PLAINTEXT -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 -e KAFKA_NUM_PARTITIONS=3 apache/kafka:latest
+docker run -d --name jaeger --network stock-market-network -p 16686:16686 -p 4317:4317 -p 4318:4318 cr.jaegertracing.io/jaegertracing/jaeger:2.22.0
+docker run -d --name kafka-ui --network stock-market-network -p 8080:8080 -e DYNAMIC_CONFIG_ENABLED=true -e KAFKA_CLUSTERS_0_NAME=local -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092 provectuslabs/kafka-ui:latest
+
+docker run -d --name elasticsearch --network stock-market-network -p 9200:9200 -e discovery.type=single-node -e xpack.security.enabled=false -e ES_JAVA_OPTS="-Xms512m -Xmx512m" -e cluster.name=stock-market-cluster docker.elastic.co/elasticsearch/elasticsearch:8.17.0
+docker run -d --name kibana --network stock-market-network -p 5601:5601 -e ELASTICSEARCH_HOSTS=http://elasticsearch:9200 docker.elastic.co/kibana/kibana:8.17.0
+docker run -d --name fluent-bit --network stock-market-network -v "%cd%/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro" -v "%cd%/parsers.conf:/fluent-bit/etc/parsers.conf:ro" -v /var/lib/docker/containers:/var/lib/docker/containers:ro -v /var/log:/var/log:ro -v fluent-bit-state:/fluent-bit -e FLUENT_BIT_LOG_LEVEL=info cr.fluentbit.io/fluent/fluent-bit:3.2
+
+docker run -d --name sms-registry-server --network stock-market-network -p 8761:8761 -e OTEL_SERVICE_NAME=sms-registry-server -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-registry-server:latest
+docker run -d --name sms-wallet-service --network stock-market-network -p 9006:8081 -p 9090:9090 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-wallet-service -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-wallet-service:latest
+docker run -d --name sms-risk-service --network stock-market-network -p 9005:9005 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-risk-service -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-risk-service:latest
+docker run -d --name sms-order-service --network stock-market-network -p 9002:9002 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-order-service -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-order-service:latest
+docker run -d --name sms-matchingengine-service --network stock-market-network -p 9004:9004 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-matching-engine -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-matchingengine-service:latest
+
+docker run -d --name sms-api-gateway --network stock-market-network -p 8000:8000 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-api-gateway -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-api-gateway:latest
+
+docker ps
+docker logs jaeger
+docker logs sms-order-service
+
+
+
+
+
+sudo mkdir -p /opt/stock-market/efk
+cd /opt/stock-market/efk
+
+# 1. Create parsers.conf
+sudo tee /opt/stock-market/efk/parsers.conf > /dev/null <<'EOF'
+[PARSER]
+    Name        docker
+    Format      json
+    Time_Key    time
+    Time_Format %Y-%m-%dT%H:%M:%S.%L
+    Time_Keep   On
+EOF
+
+# 2. Create docker-metadata.lua
+sudo tee /opt/stock-market/efk/docker-metadata.lua > /dev/null <<'EOF'
+function enrich_with_docker_metadata(tag, timestamp, record)
+    local container_id = tag:match("containers%.([0-9a-f]+)")
+
+    if container_id then
+        record["container_id"] = container_id
+
+        local path = "/var/lib/docker/containers/"
+            .. container_id .. "/config.v2.json"
+
+        local file = io.open(path, "r")
+
+        if file then
+            local content = file:read("*a")
+            file:close()
+
+            local name = content:match('"Name"%s*:%s*"/([^"]+)"')
+
+            if name then
+                record["service_name"] = name
+            else
+                record["service_name"] = "unknown-service"
+            end
+        else
+            record["service_name"] = "metadata-file-not-found"
+        end
+    else
+        record["container_id"] = "tag-not-matched"
+        record["service_name"] = "unknown-service"
+    end
+
+    return 1, timestamp, record
+end
+EOF
+
+
+# 3. Create fluent-bit.conf
+sudo tee /opt/stock-market/efk/fluent-bit.conf > /dev/null <<'EOF'
+[SERVICE]
+    Flush              1
+    Log_Level          info
+    Parsers_File       /fluent-bit/etc/parsers.conf
+    HTTP_Server        On
+    HTTP_Listen        0.0.0.0
+    HTTP_PORT          2020
+
+[INPUT]
+    Name               tail
+    Path               /var/lib/docker/containers/*/*-json.log
+    Tag                docker.*
+    Parser             docker
+    DB                 /var/lib/fluent-bit/state.db
+    Mem_Buf_Limit      10MB
+    Skip_Long_Lines    On
+    Refresh_Interval   5
+    Read_from_Head     On
+
+[FILTER]
+    Name               lua
+    Match              docker.*
+    Script             /fluent-bit/etc/docker-metadata.lua
+    Call               enrich_with_docker_metadata
+
+[FILTER]
+    Name               modify
+    Match              docker.*
+    Add                environment local
+
+[OUTPUT]
+    Name               es
+    Match              docker.*
+    Host               elasticsearch
+    Port               9200
+    Logstash_Format    On
+    Logstash_Prefix    stock-market
+    Suppress_Type_Name On
+    Retry_Limit        False
+EOF
+
+docker run --rm \
+  --network stock-market-network \
+  -v /opt/stock-market/efk/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro \
+  -v /opt/stock-market/efk/parsers.conf:/fluent-bit/etc/parsers.conf:ro \
+  -v /opt/stock-market/efk/docker-metadata.lua:/fluent-bit/etc/docker-metadata.lua:ro \
+  cr.fluentbit.io/fluent/fluent-bit:3.2 \
+  /fluent-bit/bin/fluent-bit --dry-run -c /fluent-bit/etc/fluent-bit.conf
+  
+ 
+  
+  
+# 1. Create Docker network if it does not exist
+docker network inspect stock-market-network >/dev/null 2>&1 || docker network create stock-market-network
+
+# 2. Create monitoring directory
+sudo mkdir -p /opt/stock-market/monitoring
+
+# 3. Create Prometheus configuration
+sudo rm -rf /opt/stock-market/monitoring/prometheus.yml
+
+sudo tee /opt/stock-market/monitoring/prometheus.yml > /dev/null <<'EOF'
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']
+
+  - job_name: order-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['sms-order-service:9002']
+
+  - job_name: risk-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['sms-risk-service:9005']
+
+  - job_name: wallet-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['sms-wallet-service:9006']
+
+  - job_name: matching-engine
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ['sms-matchingengine-service:9004']
+
+  - job_name: redis
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+  - job_name: kafka
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+EOF
+
+# 4. Verify configuration file
+file /opt/stock-market/monitoring/prometheus.yml
+
+# 5. Remove old containers if present
+docker rm -f prometheus grafana 2>/dev/null || true
+
+# 6. Start Prometheus
+docker run -d \
+  --name prometheus \
+  --network stock-market-network \
+  -p 9091:9090 \
+  -v /opt/stock-market/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro \
+  prom/prometheus
+
+# 7. Start Grafana
+docker run -d \
+  --name grafana \
+  --network stock-market-network \
+  -p 3000:3000 \
+  -e GF_SECURITY_ADMIN_USER=admin \
+  -e GF_SECURITY_ADMIN_PASSWORD=admin \
+  -v grafana-data:/var/lib/grafana \
+  grafana/grafana
+
+# 8. Verify containers
+docker ps -a --filter name=prometheus
+docker ps -a --filter name=grafana
+
+# 9. Check logs
+docker logs --tail 50 prometheus
+docker logs --tail 50 grafana
+
+# 10. Check Prometheus health
+curl http://localhost:9091/-/healthy
+
+# 11. Check Prometheus targets
+curl -s http://localhost:9091/api/v1/targets
+
+
+
+
+docker run -d \
+  --name redis \
+  --network stock-market-network \
+  -p 6379:6379 \
+  redis:7-alpine
+  
+  
+  docker exec -it redis redis-cli ping
+  
+  
+  docker run -d \
+  --name redis-exporter \
+  --network stock-market-network \
+  -p 9121:9121 \
+  oliver006/redis_exporter:latest \
+  --redis.addr=redis://redis:6379
+  
+  scrape_configs:
+
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis-exporter:9121']
+
+# 12. Display service names and ports
+docker ps --format 'table {{.Names}}\t{{.Ports}}'
+
+
+
+
+docker run -d \
+  --name kafka-exporter \
+  --network stock-market-network \
+  -p 9308:9308 \
+  danielqsj/kafka-exporter:latest \
+  --kafka.server=kafka:9092
+  
+  
+  scrape_configs:
+
+  - job_name: 'kafka'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+      
+      
+      docker run -d \
+  --name postgres-exporter \
+  --network stock-market-network \
+  -p 9187:9187 \
+  -e DATA_SOURCE_NAME="postgresql://postgres:password@postgres:5432/postgres?sslmode=disable" \
+  prometheuscommunity/postgres-exporter
+  
+  
+  
+  docker run -d \
+  --name keycloak \
+  --network stock-market-network \
+  -p 8080:8080 \
+  -e KC_BOOTSTRAP_ADMIN_USERNAME=admin \
+  -e KC_BOOTSTRAP_ADMIN_PASSWORD=admin \
+  -e KC_HTTP_ENABLED=true \
+  -e KC_PROXY_HEADERS=xforwarded \
+  -e KC_HOSTNAME=https://4afd9712ae36787a-1-8080.papa.r.killercoda.com/ \
+  quay.io/keycloak/keycloak:26.3.3 \
+  start-dev
+  

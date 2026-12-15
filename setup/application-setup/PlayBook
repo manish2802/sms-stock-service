@@ -1,0 +1,19 @@
+#Application Start
+sms-registry-server:8761
+Redis
+kafka:9092
+Keyclock
+Angular
+
+#sms-registry-service
+#sms-nsebse-exchange-service
+#sms-maket-adaptor
+#sms-stock-service 
+
+
+
+#DevOps
+
+
+
+#Observablity

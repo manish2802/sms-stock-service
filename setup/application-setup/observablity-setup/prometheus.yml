@@ -1,0 +1,47 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+
+  # Prometheus itself
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  # Order Service
+  - job_name: "sms-order-service"
+    metrics_path: "/actuator/prometheus"
+    scheme: https
+    tls_config:
+      insecure_skip_verify: true
+    static_configs:
+      - targets: ["localhost:9002"]
+
+  # Risk Service
+  - job_name: "sms-risk-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["localhost:9005"]
+
+  # Wallet Service
+  - job_name: "sms-wallet-service"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["localhost:9006"]
+
+  # Matching Engine
+  - job_name: "sms-matching-engine"
+    metrics_path: "/actuator/prometheus"
+    static_configs:
+      - targets: ["localhost:9004"]
+
+  # Redis Exporter
+  - job_name: "redis"
+    static_configs:
+      - targets: ["localhost:9121"]
+
+  # Kafka Exporter
+  - job_name: "kafka"
+    static_configs:
+      - targets: ["localhost:9308"]

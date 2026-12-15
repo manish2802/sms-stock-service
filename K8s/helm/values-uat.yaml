@@ -1,0 +1,8 @@
+replicaCount: 2
+
+image:
+  repository: manish28/stockservice
+  tag: uat
+
+env:
+  SPRING_PROFILES_ACTIVE: uat

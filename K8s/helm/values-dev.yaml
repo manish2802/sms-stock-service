@@ -1,0 +1,12 @@
+replicaCount: 1
+
+image:
+  repository: manish28/stockservice
+  tag: dev
+
+env:
+  SPRING_PROFILES_ACTIVE: dev
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  DB_URL: jdbc:oracle:thin:@oracle:1521/XEPDB1

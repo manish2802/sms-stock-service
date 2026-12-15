@@ -1,0 +1,431 @@
+
+Redis 
+Kafka
+Database
+
+jager
+pomothous
+efk
+
+redis-exporter
+kafka-exporter
+
+
+D:\Downloaded\fluent-bit-5.0.8-win32\fluent-bit-5.0.8-win32\bin>fluent-bit.exe -c fluent-bit-elk.conf
+D:\Software\elk\elasticsearch-8.10.2-windows-x86_64\elasticsearch-8.10.2\bin>elasticsearch.bat
+D:\Downloaded\kibana-8.10.2-windows-x86_64\kibana-8.10.2\bin>kibana.bat
+
+
+D:\Software\garfana&Promothous\prometheus-3.5.0.windows-amd64\prometheus-3.5.0.windows-amd64>prometheus.exe --config.file=prometheus.yml
+
+
+
+
+
+mkdir D:\Software\Kafka-exporter
+mkdir D:\Software\kafka-exporter-installation
+cd /d D:\Software\Kafka-exporter
+D:\Software\Kafka-exporter>set GOBIN=D:\Software\kafka-exporter-installation
+D:\Software\Kafka-exporter>go install github.com/danielqsj/kafka_exporter@v1.11.0
+D:\Software\kafka-exporter-installation>kafka_exporter.exe --kafka.server=localhost:9092 --kafka.version=4.4.0 --web.listen-address=:9308
+
+
+bin\windows\kafka-storage.bat random-uuid
+D:\Software\kafka-Kraft>bin\windows\kafka-storage.bat format -t s06d5qxhRQCGRy2_ixgTJA -c config\server.properties
+  set KAFKA_HEAP_OPTS=-Xmx512M -Xms512M
+D:\Software\kafka-Kraft>bin\windows\kafka-server-start.bat config\server.properties
+
+
+
+
+D:\Downloaded\redis_exporter-v1.97.0.windows-386\redis_exporter-v1.97.0.windows-386>redis_exporter.exe --redis.addr=redis://localhost:6379
+
+
+D:\Software\jaeger-2.22.0-windows-amd64\jaeger-2.22.0-windows-amd64>jaeger.exe
+https://github.com/danielqsj/kafka_exporter/releases/#release-v1.11.0
+
+
+D:\Software>java -jar kafka-ui-api-v0.7.2.jar application.yml
+
+
+
+D:\Installation\Postgrace\bin>psql --version
+D:\Installation\Postgrace\bin>pg_ctl --version
+D:\Installation\Postgrace\bin>psql -U postgres -p 5433
+psql -U postgres -p 5433
+
+SELECT current_database();
+psql -U postgres -d companydb -p 5433
+
+
+D:\Installation\Postgrace\bin>pg_ctl -D D:\Installation\Postgrace\data start
+D:\Installation\Postgrace\bin>pg_ctl -D D:\Installation\Postgrace\data stop
+
+D:\Downloaded\grafana-enterprise_13.1.0_28013217238_windows_amd64\grafana-13.1.0\bin>grafana server
+
+
+============================================================
+STOCK MARKET APPLICATION - EFK STACK
+FLUENT BIT + ELASTICSEARCH + KIBANA
+WINDOWS COMMAND REFERENCE
+============================================================
+
+PROJECT COMPONENTS
+------------------
+1. Fluent Bit     - Log collection
+2. Elasticsearch  - Log storage and indexing
+3. Kibana         - Log searching and visualization
+
+APPLICATION SERVICES
+--------------------
+Order Service       - Port 9002
+Risk Service        - Port 9005
+Wallet Service      - Port 9006
+Matching Engine     - Port 9004
+
+============================================================
+1. ELASTICSEARCH COMMANDS
+============================================================
+
+Check Elasticsearch:
+
+curl.exe -u elastic:manish http://localhost:9200
+
+Check Elasticsearch cluster health:
+
+curl.exe -u elastic:manish "http://localhost:9200/_cluster/health?pretty"
+
+Check cluster statistics:
+
+curl.exe -u elastic:manish "http://localhost:9200/_cluster/stats?pretty"
+
+Check all indices:
+
+curl.exe -u elastic:manish "http://localhost:9200/_cat/indices?v"
+
+Check nodes:
+
+curl.exe -u elastic:manish "http://localhost:9200/_cat/nodes?v"
+
+Check Elasticsearch settings:
+
+curl.exe -u elastic:manish "http://localhost:9200/_cluster/settings?pretty"
+
+
+============================================================
+2. HTTPS ELASTICSEARCH COMMANDS
+============================================================
+
+Use these commands if Elasticsearch is running with HTTPS.
+
+Check Elasticsearch:
+
+curl.exe -k -u elastic:manish https://localhost:9200
+
+Check cluster health:
+
+curl.exe -k -u elastic:manish "https://localhost:9200/_cluster/health?pretty"
+
+Check indices:
+
+curl.exe -k -u elastic:manish "https://localhost:9200/_cat/indices?v"
+
+NOTE:
+-k disables certificate verification.
+Use only for local troubleshooting.
+
+
+============================================================
+3. FLUENT BIT COMMANDS
+============================================================
+
+Navigate to Fluent Bit directory:
+
+cd D:\ELK\fluent-bit
+
+Check Fluent Bit version:
+
+.\bin\fluent-bit.exe --version
+
+Start Fluent Bit:
+
+.\bin\fluent-bit.exe -c .\conf\fluent-bit.conf
+
+Run Fluent Bit with debug logging:
+
+.\bin\fluent-bit.exe -c .\conf\fluent-bit.conf -vv
+
+Stop Fluent Bit:
+
+Press CTRL + C
+
+Check Fluent Bit process:
+
+Get-Process fluent-bit -ErrorAction SilentlyContinue
+
+Stop Fluent Bit process:
+
+Stop-Process -Name fluent-bit -Force
+
+Check Fluent Bit HTTP monitoring endpoint:
+
+Invoke-RestMethod http://localhost:2020/api/v1/metrics
+
+Check Fluent Bit health:
+
+Invoke-WebRequest http://localhost:2020/api/v1/health
+
+
+============================================================
+4. FLUENT BIT CONFIGURATION FILE
+============================================================
+
+File:
+
+D:\ELK\fluent-bit\conf\fluent-bit.conf
+
+CONFIGURATION:
+
+[SERVICE]
+    Flush          5
+    Daemon         Off
+    Log_Level      info
+
+[INPUT]
+    Name              tail
+    Path              D:/PROFESSIONALIT_GitRepository_WorkSpace/PIJRTP07_StockeMarket_Backend_API_Workspace/PI-GitHub/logs/sms-order-service.log
+    Tag               order.service
+    Read_from_Head    On
+    Refresh_Interval  5
+    Skip_Long_Lines   On
+    DB                D:/ELK/fluent-bit-order.db
+
+[FILTER]
+    Name   record_modifier
+    Match  order.*
+    Record service_name sms-order-service
+
+[OUTPUT]
+    Name                es
+    Match               order.*
+    Host                localhost
+    Port                9200
+
+    tls                 Off
+
+    HTTP_User           elastic
+    HTTP_Passwd         manish
+
+    Logstash_Format     On
+    Logstash_Prefix     sms-order-service
+
+    Suppress_Type_Name  On
+    Generate_ID         On
+    Trace_Error         On
+
+[OUTPUT]
+    Name   stdout
+    Match  order.*
+
+NOTE:
+tls Off is for HTTP Elasticsearch.
+If HTTPS is used, configure tls On and the appropriate
+certificate settings.
+
+
+============================================================
+5. ELASTICSEARCH INDEX COMMANDS
+============================================================
+
+Check all indices:
+
+curl.exe -u elastic:manish "http://localhost:9200/_cat/indices?v"
+
+Check Stock Market indices:
+
+curl.exe -u elastic:manish "http://localhost:9200/sms-order-service-*/_cat/indices?v"
+
+Search all Order Service logs:
+
+curl.exe -u elastic:manish "http://localhost:9200/sms-order-service-*/_search?pretty"
+
+Check total log count:
+
+curl.exe -u elastic:manish "http://localhost:9200/sms-order-service-*/_count?pretty"
+
+Delete Order Service indices (DESTRUCTIVE):
+
+curl.exe -u elastic:manish -X DELETE "http://localhost:9200/sms-order-service-*"
+
+
+============================================================
+6. SEARCH APPLICATION LOGS
+============================================================
+
+Get latest 10 logs:
+
+curl.exe -u elastic:manish -H "Content-Type: application/json" -X GET "http://localhost:9200/sms-order-service-*/_search?pretty" -d '{"size":10,"sort":[{"@timestamp":{"order":"desc"}}]}'
+
+Search ERROR logs:
+
+curl.exe -u elastic:manish -H "Content-Type: application/json" -X GET "http://localhost:9200/sms-order-service-*/_search?pretty" -d '{"query":{"match":{"log":"ERROR"}}}'
+
+Search WARN logs:
+
+curl.exe -u elastic:manish -H "Content-Type: application/json" -X GET "http://localhost:9200/sms-order-service-*/_search?pretty" -d '{"query":{"match":{"log":"WARN"}}}'
+
+Search INFO logs:
+
+curl.exe -u elastic:manish -H "Content-Type: application/json" -X GET "http://localhost:9200/sms-order-service-*/_search?pretty" -d '{"query":{"match":{"log":"INFO"}}}'
+
+Search by service name:
+
+curl.exe -u elastic:manish -H "Content-Type: application/json" -X GET "http://localhost:9200/sms-order-service-*/_search?pretty" -d '{"query":{"match":{"service_name":"sms-order-service"}}}'
+
+Search Tomcat startup logs:
+
+curl.exe -u elastic:manish -H "Content-Type: application/json" -X GET "http://localhost:9200/sms-order-service-*/_search?pretty" -d '{"query":{"match":{"log":"Tomcat started"}}}'
+
+
+============================================================
+7. POWERSHELL LOG COMMANDS
+============================================================
+
+Check application log file:
+
+Get-Item "D:\PROFESSIONALIT_GitRepository_WorkSpace\PIJRTP07_StockeMarket_Backend_API_Workspace\PI-GitHub\logs\sms-order-service.log"
+
+Read latest 50 lines:
+
+Get-Content "D:\PROFESSIONALIT_GitRepository_WorkSpace\PIJRTP07_StockeMarket_Backend_API_Workspace\PI-GitHub\logs\sms-order-service.log" -Tail 50
+
+Monitor logs continuously:
+
+Get-Content "D:\PROFESSIONALIT_GitRepository_WorkSpace\PIJRTP07_StockeMarket_Backend_API_Workspace\PI-GitHub\logs\sms-order-service.log" -Wait
+
+Search ERROR in application logs:
+
+Select-String -Path "D:\PROFESSIONALIT_GitRepository_WorkSpace\PIJRTP07_StockeMarket_Backend_API_Workspace\PI-GitHub\logs\sms-order-service.log" -Pattern "ERROR"
+
+Search WARN in application logs:
+
+Select-String -Path "D:\PROFESSIONALIT_GitRepository_WorkSpace\PIJRTP07_StockeMarket_Backend_API_Workspace\PI-GitHub\logs\sms-order-service.log" -Pattern "WARN"
+
+
+============================================================
+8. KIBANA
+============================================================
+
+Open Kibana:
+
+http://localhost:5601
+
+Elasticsearch:
+
+http://localhost:9200
+
+Kibana Data View:
+
+sms-order-service-*
+
+Timestamp field:
+
+@timestamp
+
+Kibana steps:
+
+1. Open Kibana.
+2. Go to Stack Management.
+3. Select Data Views.
+4. Click Create Data View.
+5. Enter sms-order-service-*.
+6. Select @timestamp.
+7. Save Data View.
+8. Open Discover.
+9. Search application logs.
+
+
+============================================================
+9. FLUENT BIT MONITORING
+============================================================
+
+Fluent Bit metrics:
+
+http://localhost:2020/api/v1/metrics
+
+Fluent Bit health:
+
+http://localhost:2020/api/v1/health
+
+Fluent Bit uptime:
+
+http://localhost:2020/api/v1/uptime
+
+Fluent Bit readiness:
+
+http://localhost:2020/api/v1/health?verbose
+
+
+============================================================
+10. MICROservice LOG CONFIGURATION PLAN
+============================================================
+
+ORDER SERVICE
+Port: 9002
+Log file: sms-order-service.log
+Index: sms-order-service-*
+
+RISK SERVICE
+Port: 9005
+Log file: sms-risk-service.log
+Index: sms-risk-service-*
+
+WALLET SERVICE
+Port: 9006
+Log file: sms-wallet-service.log
+Index: sms-wallet-service-*
+
+MATCHING ENGINE
+Port: 9004
+Log file: sms-matching-engine.log
+Index: sms-matching-engine-*
+
+
+============================================================
+11. FINAL EFK ARCHITECTURE
+============================================================
+
+Spring Boot Microservices
+          |
+          v
+Application Log Files
+          |
+          v
+Fluent Bit
+          |
+          v
+Elasticsearch
+          |
+          v
+Kibana
+          |
+          v
+Discover and Dashboards
+
+
+============================================================
+12. IMPORTANT PORTS
+============================================================
+
+Order Service       : 9002
+Risk Service        : 9005
+Wallet Service      : 9006
+Matching Engine     : 9004
+Elasticsearch      : 9200
+Kibana             : 5601
+Fluent Bit HTTP    : 2020
+
+
+============================================================
+END OF EFK COMMAND REFERENCE
+============================================================

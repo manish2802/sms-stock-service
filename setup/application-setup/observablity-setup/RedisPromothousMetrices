@@ -1,0 +1,472 @@
+  REDIS PROMETHEUS METRICS
+========================
+
+1. AVAILABILITY
+---------------
+
+Redis UP:
+
+redis_up
+
+Meaning:
+1 = Redis is UP
+0 = Redis is DOWN
+
+
+2. MEMORY
+---------
+
+Memory Used:
+
+redis_memory_used_bytes
+
+Convert to MB:
+
+redis_memory_used_bytes / 1024 / 1024
+
+Memory Peak:
+
+redis_memory_used_peak_bytes
+
+Convert to MB:
+
+redis_memory_used_peak_bytes / 1024 / 1024
+
+Memory RSS:
+
+redis_memory_used_rss
+
+Memory Fragmentation:
+
+redis_memory_used_bytes / redis_memory_used_rss
+
+
+Production check:
+
+Memory continuously increasing
+        ↓
+Check number of keys
+        ↓
+Check TTL
+        ↓
+Check eviction
+        ↓
+Check application cache usage
+
+
+3. KEYS
+-------
+
+Number of Keys:
+
+redis_db_keys
+
+Example:
+
+100
+500
+1000
+5000
+
+If keys continuously increase:
+
+Possible reasons:
+- Missing TTL
+- Cache not getting deleted
+- Application storing unnecessary data
+- Memory leak-like cache growth
+
+
+4. COMMANDS / THROUGHPUT
+------------------------
+
+Total Commands:
+
+redis_commands_processed_total
+
+This is a COUNTER.
+
+Example:
+
+1000
+2000
+3000
+4000
+
+Commands per second:
+
+rate(redis_commands_processed_total[1m])
+
+Meaning:
+
+How many Redis commands are being processed per second.
+
+Example:
+
+5 commands/sec
+10 commands/sec
+20 commands/sec
+
+
+5. CONNECTED CLIENTS
+--------------------
+
+Connected Clients:
+
+redis_connected_clients
+
+Example:
+
+10
+50
+100
+500
+
+If clients suddenly increase:
+
+Check:
+- Connection pooling
+- Application connection leak
+- Too many application instances
+- Traffic increase
+
+
+6. BLOCKED CLIENTS
+------------------
+
+Blocked Clients:
+
+redis_blocked_clients
+
+Normal:
+
+0
+
+If high:
+
+Possible:
+- Blocking Redis commands
+- Slow Redis operation
+- Application waiting for Redis
+
+
+7. CACHE HIT
+------------
+
+Cache Hits:
+
+redis_keyspace_hits_total
+
+Hits per second:
+
+rate(redis_keyspace_hits_total[1m])
+
+
+8. CACHE MISS
+-------------
+
+Cache Misses:
+
+redis_keyspace_misses_total
+
+Misses per second:
+
+rate(redis_keyspace_misses_total[1m])
+
+
+9. CACHE HIT RATIO
+------------------
+
+PromQL:
+
+100 *
+rate(redis_keyspace_hits_total[5m])
+/
+(
+  rate(redis_keyspace_hits_total[5m])
+  +
+  rate(redis_keyspace_misses_total[5m])
+)
+
+Example:
+
+Hits   = 950
+Misses = 50
+
+Hit Ratio = 95%
+
+
+10. EXPIRED KEYS
+----------------
+
+Total Expired Keys:
+
+redis_expired_keys_total
+
+This is a COUNTER.
+
+Expired keys per second:
+
+rate(redis_expired_keys_total[1m])
+
+Meaning:
+
+How many keys are expiring per second.
+
+
+11. EVICTED KEYS
+----------------
+
+Total Evicted Keys:
+
+redis_evicted_keys_total
+
+Evicted keys per second:
+
+rate(redis_evicted_keys_total[5m])
+
+Very important metric.
+
+If eviction increases:
+
+Memory pressure
+        ↓
+Redis reaches maxmemory
+        ↓
+Redis evicts keys
+
+
+12. CPU
+-------
+Redis User CPU:
+redis_cpu_user_seconds_total
+Redis System CPU:
+redis_cpu_sys_seconds_total
+CPU rate:
+rate(redis_cpu_user_seconds_total[1m])
+Combined:
+rate(redis_cpu_user_seconds_total[1m])
++
+rate(redis_cpu_sys_seconds_total[1m])
+
+
+13. NETWORK INPUT
+-----------------
+Total Network Input:
+redis_net_input_bytes_total
+Network input per second:
+rate(redis_net_input_bytes_total[1m])
+
+14. NETWORK OUTPUT
+------------------
+Total Network Output:
+redis_net_output_bytes_total
+Network output per second:
+rate(redis_net_output_bytes_total[1m])
+
+
+15. REPLICATION
+---------------
+Important things to monitor:
+
+- Replication status
+- Connected replicas
+- Replication lag
+- Replication offset
+- Master/replica health
+
+
+16. PERSISTENCE
+---------------
+Important things to monitor:
+
+- RDB save status
+- RDB save failures
+- AOF status
+- AOF rewrite
+- Persistence duration
+
+
+17. COMMAND TYPES
+-----------------
+
+Depending on Redis Exporter version, command-level metrics may be available.
+
+Examples:
+
+GET
+SET
+DEL
+HGET
+HSET
+LPUSH
+LRANGE
+
+Check available metrics:
+
+{job="redis"}
+
+Search for:
+
+command
+
+
+IMPORTANT PROMQL
+================
+
+Redis UP:
+
+redis_up
+
+
+Memory:
+
+redis_memory_used_bytes / 1024 / 1024
+
+
+Keys:
+
+redis_db_keys
+
+
+Total commands:
+
+redis_commands_processed_total
+
+
+Commands/sec:
+
+rate(redis_commands_processed_total[1m])
+
+
+Connected clients:
+
+redis_connected_clients
+
+
+Blocked clients:
+
+redis_blocked_clients
+
+
+Cache hits/sec:
+
+rate(redis_keyspace_hits_total[1m])
+
+
+Cache misses/sec:
+
+rate(redis_keyspace_misses_total[1m])
+
+
+Expired keys/sec:
+
+rate(redis_expired_keys_total[1m])
+
+
+Evicted keys/sec:
+
+rate(redis_evicted_keys_total[5m])
+
+
+Network input/sec:
+
+rate(redis_net_input_bytes_total[1m])
+
+
+Network output/sec:
+
+rate(redis_net_output_bytes_total[1m])
+
+
+COUNTER VS GAUGE
+================
+
+COUNTER:
+
+redis_commands_processed_total
+redis_keyspace_hits_total
+redis_keyspace_misses_total
+redis_expired_keys_total
+redis_evicted_keys_total
+redis_net_input_bytes_total
+redis_net_output_bytes_total
+
+Use:
+
+rate(metric[1m])
+
+
+GAUGE:
+
+redis_memory_used_bytes
+redis_connected_clients
+redis_blocked_clients
+redis_db_keys
+redis_up
+
+Usually query directly:
+
+metric
+
+
+PRODUCTION TROUBLESHOOTING
+==========================
+Redis problem
+      |
+      v
+Check Redis UP
+      |
+      +--> DOWN
+      |      |
+      |      +--> Redis availability/network
+      |
+      v
+Check Memory
+      |
+      +--> HIGH
+      |      |
+      |      +--> Check keys
+      |      +--> Check TTL
+      |      +--> Check eviction
+      |
+      v
+Check Commands/sec
+      |
+      +--> HIGH
+      |      |
+      |      +--> Traffic increase
+      |      +--> Application issue
+      |
+      v
+Check Connected Clients
+      |
+      +--> HIGH
+      |      |
+      |      +--> Connection pool
+      |      +--> Connection leak
+      |
+      v
+Check Hit Ratio
+      |
+      +--> LOW
+      |      |
+      |      +--> Cache strategy
+      |      +--> TTL
+      |
+      v
+Check Evictions
+      |
+      +--> HIGH
+             |
+             +--> Memory pressure
+             +--> maxmemory reached
+
+
+TOP 5 REDIS METRICS TO REMEMBER
+================================
+1. redis_up
+2. redis_memory_used_bytes
+3. redis_db_keys
+4. rate(redis_commands_processed_total[1m])
+5. rate(redis_evicted_keys_total[5m])
