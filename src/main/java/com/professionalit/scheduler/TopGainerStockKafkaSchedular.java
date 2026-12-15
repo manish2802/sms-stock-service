@@ -21,7 +21,7 @@ public class TopGainerStockKafkaSchedular {
 			new StockMaster("INFY", "Infosys", "NSE", 1500.0), new StockMaster("HDFCBANK", "HDFC Bank", "NSE", 1900.0));
 	private final Random random = new Random();
 
-	@Scheduled(fixedRate = 5000)
+	//@Scheduled(fixedRate = 5000)
 	public void publishPrices() {
 		stocks.forEach(stock -> {
 			double previousPrice = stock.basePrice();

@@ -12,7 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class KafkaConsumer {
 
-	@KafkaListener(topics = "banking-topic", groupId = "banking-group")
+	//@KafkaListener(topics = "banking-topic", groupId = "banking-group")
 	public void consume(ConsumerRecord<String, String> record) {
 		log.info("Consumer1 Partition={} Value={}", record.partition(), record.value());
 		System.out.println("Message   : " + record.value());

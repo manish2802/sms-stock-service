@@ -31,7 +31,7 @@ public class AllStockKafkaSchedular {
 	
 	private final Random random = new Random();
 	
-	@Scheduled(fixedRate = 5000)
+	//@Scheduled(fixedRate = 5000)
 	public void publishPrices() {
 		stocks.forEach(stock -> {
 			double previousPrice = stock.basePrice();

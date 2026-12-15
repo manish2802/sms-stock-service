@@ -14,7 +14,7 @@ import com.professionalit.model.StockDto;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 
-@Service
+//@Service
 @RequiredArgsConstructor
 public class KafkaConsumerService {
 	private final SimpMessagingTemplate messagingTemplate;
