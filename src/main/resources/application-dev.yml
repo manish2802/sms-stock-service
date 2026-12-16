@@ -1,0 +1,51 @@
+server:
+  port: 9001
+  forward-headers-strategy: framework
+
+spring:
+  application:
+    name: sms-stock-service
+
+  datasource:
+    url: jdbc:h2:mem:stockdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+  h2:
+    console:
+      enabled: true
+
+  kafka:
+    bootstrap-servers: kafka
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+    consumer:
+      group-id: stock-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "com.professionalit.model"
+        spring.json.value.default.type: "com.professionalit.model.StockPrice"
+  data:
+    redis:
+      host: redis
+      port: 6379
+       
+      
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://sms-registry-server:8761/eureka/
+      
+
+ 
+   
+      
