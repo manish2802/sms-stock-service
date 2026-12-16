@@ -11,8 +11,28 @@ docker run -d --name kafka --network stock-market-network -p 9092:9092 -e KAFKA_
 docker run -d --name sms-registry-server --network stock-market-network -p 8761:8761  manish28/sms-registry-server:latest
 docker run -d --name kafka-ui --network stock-market-network -p 8080:8080 -e KAFKA_CLUSTERS_0_NAME=stock-market -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092 provectuslabs/kafka-ui:latest
  
- docker run -d --name sms-nsebse-exchange --network stock-market-network -p 9101:9101 -e SPRING_PROFILES_ACTIVE=dev  manish28/sms-nsebse-exchange-service:latest
-
+docker run -d \
+  --name sms-nsebse-exchange \
+  --network stock-market-network \
+   -p 9102:9102 \
+  -p 9101:9101 \
+  -e SPRING_PROFILES_ACTIVE=dev \
+  manish28/sms-nsebse-exchange-service:latest
+  
+  docker run -d \
+  --name sms-market-adaptor \
+  --network stock-market-network \
+  -p 9010:9010 \
+  -e SPRING_PROFILES_ACTIVE=dev \
+  manish28/sms-market-adaptor:latest
+  
+  docker run -d \
+  --name stockservice \
+  --network stock-market-network \
+  -p 9001:9001 \
+  -e SPRING_PROFILES_ACTIVE=dev \
+  manish28/stockservice:latest
+ 
  
  ++++++++++
  keyclock:
