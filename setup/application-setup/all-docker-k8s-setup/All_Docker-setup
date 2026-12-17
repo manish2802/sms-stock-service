@@ -27,16 +27,17 @@ docker run -d \
   -e SPRING_PROFILES_ACTIVE=dev \
   manish28/sms-market-adaptor:latest
   
-  docker run -d \
+  
+ 
+ 
+ docker run -d --name stockservice --network stock-market-network -p 9001:9001 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-stock-service -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-stock-service:v1
+ 
+ docker run -d \
   --name stockservice \
   --network stock-market-network \
   -p 9001:9001 \
   -e SPRING_PROFILES_ACTIVE=dev \
   manish28/sms-stock-service:v1
- 
- 
- docker run -d --name sms-matchingengine-service --network stock-market-network -p 9001:9001 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-matching-engine -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-stock-service:v1
- 
  
  ++++++++++
  keyclock:
