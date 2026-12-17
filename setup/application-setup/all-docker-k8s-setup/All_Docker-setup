@@ -10,6 +10,7 @@ docker network create stock-market-network
 docker run -d --name kafka --network stock-market-network -p 9092:9092 -e KAFKA_NODE_ID=1 -e KAFKA_PROCESS_ROLES=broker,controller -e KAFKA_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT -e KAFKA_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092 -e KAFKA_ADVERTISED_LISTENERS=PLAINTEXT://kafka:9092,EXTERNAL://localhost:9092 -e KAFKA_CONTROLLER_LISTENER_NAMES=CONTROLLER -e KAFKA_CONTROLLER_QUORUM_VOTERS=1@kafka:9093 -e KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1 -e KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1 -e KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0 -e KAFKA_NUM_PARTITIONS=3 apache/kafka:latest
 docker run -d --name sms-registry-server --network stock-market-network -p 8761:8761  manish28/sms-registry-server:latest
 docker run -d --name kafka-ui --network stock-market-network -p 8080:8080 -e KAFKA_CLUSTERS_0_NAME=stock-market -e KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092 provectuslabs/kafka-ui:latest
+ docker run -d --name jaeger --network stock-market-network -p 16686:16686 -p 4317:4317 -p 4318:4318 cr.jaegertracing.io/jaegertracing/jaeger:2.22.0
  
 docker run -d \
   --name sms-nsebse-exchange \
@@ -31,7 +32,10 @@ docker run -d \
   --network stock-market-network \
   -p 9001:9001 \
   -e SPRING_PROFILES_ACTIVE=dev \
-  manish28/stockservice:latest
+  manish28/sms-stock-service:v1
+ 
+ 
+ docker run -d --name sms-matchingengine-service --network stock-market-network -p 9001:9001 -e SPRING_PROFILES_ACTIVE=dev -e OTEL_SERVICE_NAME=sms-matching-engine -e OTEL_EXPORTER_OTLP_ENDPOINT=http://jaeger:4318 -e OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf -e OTEL_TRACES_EXPORTER=otlp manish28/sms-stock-service:v1
  
  
  ++++++++++
