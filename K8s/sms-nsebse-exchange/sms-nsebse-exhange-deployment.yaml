@@ -22,3 +22,15 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: "dev"
+          envFrom:
+            - configMapRef:
+                name: sms-nsebse-exchange-config
+            - secretRef:
+                name: sms-nsebse-exchange-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 300m
+              memory: 1Gi

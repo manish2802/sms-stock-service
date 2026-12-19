@@ -1,13 +1,13 @@
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
-  name: stock-service-hpa
+  name: sms-market-adaptor-hpa
   namespace: stock-market
 spec:
   scaleTargetRef:
     apiVersion: apps/v1
     kind: Deployment
-    name: stock-service
+    name: sms-market-adaptor
   minReplicas: 1
   maxReplicas: 10
   metrics:
