@@ -4,9 +4,9 @@ kind: Kustomization
 namespace: stock-market
 
 resources:
-  - configmap.yaml
-  - secret.yaml
-  - deployment.yaml
-  - service.yaml
-  - ingress.yaml
-  - hpa.yaml
+  - sms-stock-service-configmap.yaml
+  - sms-stock-service-secret.yaml
+  - sms-stock-service-deployment.yaml
+  - sms-stock-service-service.yaml
+  - sms-stock-service-ingress.yaml
+  - sms-stock-service-hpa.yaml
