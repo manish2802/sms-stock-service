@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sms-market-adaptor
+  namespace: stock-market
+spec:
+  type: ClusterIP
+  selector:
+    app: sms-market-adaptor
+  ports:
+    - port: 9010
+      targetPort: 9010

@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sms-market-adaptor
+  namespace: stock-market
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sms-market-adaptor
+  template:
+    metadata:
+      labels:
+        app: sms-market-adaptor
+    spec:
+      containers:
+        - name: market-adaptor
+          image: manish28/sms-market-adaptor:latest
+          ports:
+            - containerPort: 9010
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
