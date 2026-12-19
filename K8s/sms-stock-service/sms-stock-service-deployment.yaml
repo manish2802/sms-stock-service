@@ -19,7 +19,9 @@ spec:
 
           ports:
             - containerPort: 9001
-
+          env:
+            - name: SPRING_PROFILES_ACTIVE
+              value: "dev"
           envFrom:
             - configMapRef:
                 name: stock-service-config
