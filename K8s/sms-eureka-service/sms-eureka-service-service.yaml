@@ -4,7 +4,7 @@ metadata:
   name: sms-registry-server
   namespace: stock-market
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: sms-registry-server
   ports:
