@@ -31,8 +31,8 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
       properties:
-        spring.json.trusted.packages: com.professionalit.model
-        spring.json.value.default.type: com.professionalit.model.StockQuote
+        spring.json.trusted.packages: "com.professionalit.model"
+        spring.json.value.default.type: "com.professionalit.model.StockPrice"
         spring.json.use.type.headers: false
         enable.idempotence: true
         acks: all
