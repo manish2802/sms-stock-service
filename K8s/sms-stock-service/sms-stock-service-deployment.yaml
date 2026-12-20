@@ -22,6 +22,10 @@ spec:
           env:
             - name: SPRING_PROFILES_ACTIVE
               value: "dev"
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: http://jaeger:4318
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: http/protobuf  
           envFrom:
             - configMapRef:
                 name: stock-service-config
