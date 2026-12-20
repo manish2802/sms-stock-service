@@ -5,4 +5,4 @@ metadata:
   name: sms-nsebse-exchange-config
   namespace: stock-market
 data:
-  SPRING_PROFILES_ACTIVE: prod
+  SPRING_PROFILES_ACTIVE: dev
