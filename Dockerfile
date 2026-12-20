@@ -2,7 +2,7 @@ FROM eclipse-temurin:17-jre
 
 WORKDIR /app
 
-COPY target/*.jar smsstock.jar
+COPY target/*.jar sms-stock-service.jar
 
 RUN apt-get update \
     && apt-get install -y curl \
@@ -14,4 +14,4 @@ RUN apt-get update \
 
 EXPOSE 9001
 
-ENTRYPOINT ["java","-javaagent:/app/opentelemetry-javaagent.jar","-jar","smsstock.jar"]
+ENTRYPOINT ["java","-javaagent:/app/opentelemetry-javaagent.jar","-jar","sms-stock-service.jar"]
