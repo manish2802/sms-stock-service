@@ -1,0 +1,17 @@
+git clone https://github.com/manish2802/sms-stock-service.git
+cd sms-stock-service
+kubectl apply -f K8s/namespacs.yml
+ kubectl apply -f K8s/redis/
+kubectl apply -f K8s/kafka/
+
+kubectl apply -f K8s/sms-eureka-service/
+kubectl apply -f K8s/observablity/jager/
+
+kubectl apply -f K8s/sms-market-adaptor/
+kubectl apply -f K8s/sms-nsebse-exchange/
+kubectl apply -f K8s/sms-stock-service/
+
+kubectl get all -n stock-market
+
+
+kubectl rollout restart deployment -n stock-market
