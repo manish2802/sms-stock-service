@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: stock-service
-          image: manish28/stockservice:v1
+          image: manish28/sms-stock-service:v1
 
           ports:
             - containerPort: 9001
